@@ -98,3 +98,93 @@ async function staleWhileRevalidate(request) {
 
 	return cached || fetchPromise;
 }
+
+/*
+ * ─── Thông báo đẩy ────────────────────────────────────────────────────────────
+ *
+ * Đây là phần duy nhất còn chạy khi trang đã đóng: trình duyệt đánh thức chính
+ * file này để hiện thông báo, không cần tab nào đang mở.
+ */
+
+self.addEventListener("push", (event) => {
+	let data = {};
+	try {
+		data = event.data ? event.data.json() : {};
+	} catch {
+		// Gói tin không phải JSON (máy chủ đẩy gửi thử chẳng hạn). Vẫn hiện được.
+		data = { body: event.data ? event.data.text() : "" };
+	}
+
+	// Luôn phải hiện một thông báo. Nhận push rồi im lặng thì trình duyệt tự hiện
+	// dòng "trang này đang chạy nền", và bị vài lần là nó thu hồi quyền đẩy.
+	event.waitUntil(
+		self.registration.showNotification(data.title || "Tuân AI", {
+			body: data.body || "",
+			icon: "/icons/icon-192.png",
+			badge: "/icons/icon-192.png",
+			// Cùng thẻ thì thông báo sau thay chỗ thông báo trước, không xếp thành
+			// một cột dài sau một buổi vắng mặt.
+			tag: data.tag || "tuanai-inbox",
+			renotify: true,
+			data: { url: data.url || "/admin" },
+		}),
+	);
+});
+
+self.addEventListener("notificationclick", (event) => {
+	event.notification.close();
+	const target = new URL(
+		(event.notification.data && event.notification.data.url) || "/admin",
+		self.location.origin,
+	);
+
+	// Đang có tab của trang thì dùng lại tab đó. Mở thêm cửa sổ mới mỗi lần bấm
+	// là cách nhanh nhất để có mười tab quản trị giống hệt nhau.
+	event.waitUntil(
+		(async () => {
+			const windows = await self.clients.matchAll({
+				type: "window",
+				includeUncontrolled: true,
+			});
+			for (const client of windows) {
+				if (new URL(client.url).origin !== target.origin) continue;
+				await client.focus();
+				if ("navigate" in client) await client.navigate(target.href);
+				return;
+			}
+			await self.clients.openWindow(target.href);
+		})(),
+	);
+});
+
+/*
+ * Trình duyệt tự xoay vòng đăng ký (hết hạn, đổi khoá) và chỉ báo bằng sự kiện
+ * này. Không đăng ký lại thì máy đó lặng lẽ ngừng nhận, mà trong /admin vẫn hiện
+ * là "đang bật" — hỏng theo kiểu không ai biết.
+ */
+self.addEventListener("pushsubscriptionchange", (event) => {
+	event.waitUntil(
+		(async () => {
+			const key =
+				event.oldSubscription &&
+				event.oldSubscription.options &&
+				event.oldSubscription.options.applicationServerKey;
+			if (!key) return;
+
+			try {
+				const fresh = await self.registration.pushManager.subscribe({
+					userVisibleOnly: true,
+					applicationServerKey: key,
+				});
+				await fetch("/api/admin/push/subscribe", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					credentials: "include",
+					body: JSON.stringify(fresh.toJSON()),
+				});
+			} catch {
+				// Hết phiên đăng nhập thì đành chịu: lần sau mở /admin sẽ đăng ký lại.
+			}
+		})(),
+	);
+});

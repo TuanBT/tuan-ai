@@ -12,6 +12,8 @@ import { readSettings, writeSettings } from "../lib/settings";
 import { purgeExpired } from "../lib/purge";
 import { zipStream, type ZipFile } from "../lib/zip";
 import { clampText, isCode, normalizeCode, utcDay } from "../lib/util";
+import { pushConfigured, pushToAdmins } from "../lib/push";
+import { readSession, SESSION_COOKIE } from "../lib/session";
 
 const STATUSES = new Set(["new", "selected", "done", "rejected"]);
 const KV_FREE_DAILY_WRITES = 1000;
@@ -79,6 +81,21 @@ function zipResponse(
 			"Cache-Control": "no-store",
 		},
 	});
+}
+
+/**
+ * Địa chỉ thư của người đang đăng nhập, chỉ để ghi nhãn cho hàng đăng ký thông
+ * báo. Quyền vào được đây do middleware ở dưới quyết, không phải hàm này — nên
+ * cửa sau lúc chạy local trả về `null` là đủ, không cần bịa ra một cái tên.
+ */
+async function signedInEmail(c: {
+	req: { raw: Request };
+	env: Env;
+}): Promise<string | null> {
+	const cookie = c.req.raw.headers.get("cookie") ?? "";
+	const match = cookie.match(new RegExp(`${SESSION_COOKIE}=([^;]+)`));
+	const session = await readSession(match?.[1], c.env.SESSION_SECRET);
+	return session?.email ?? null;
 }
 
 export function adminRoutes() {
@@ -163,6 +180,96 @@ export function adminRoutes() {
 			latestAt: row?.latest ?? null,
 		});
 	});
+
+	/**
+	 * Khoá công khai để trình duyệt đăng ký nhận thông báo đẩy, kèm số máy đang
+	 * bật. Khoá này lộ ra ngoài là đúng thiết kế — nó chỉ dùng để đối chiếu chữ
+	 * ký, không mở được gì cả. Chưa nạp khoá thì trả `null`, và giao diện lấy đó
+	 * làm dấu hiệu để không mời người dùng bật một thứ chưa chạy được.
+	 */
+	app.get("/api/admin/push", async (c) => {
+		const row = await c.env.DB.prepare(
+			"SELECT COUNT(*) AS n FROM push_subscriptions",
+		).first<{ n: number }>();
+		return c.json({
+			key: pushConfigured(c.env) ? c.env.VAPID_PUBLIC_KEY : null,
+			devices: row?.n ?? 0,
+		});
+	});
+
+	/**
+	 * Ghi nhận một máy vừa bật thông báo.
+	 *
+	 * `endpoint` là khoá chính nên bật đi bật lại trên cùng máy chỉ thay chỗ hàng
+	 * cũ. Đây cũng là chỗ khoá `p256dh`/`auth` được làm mới sau khi trình duyệt
+	 * tự xoay vòng đăng ký, nên phải ghi đè chứ không được bỏ qua khi trùng.
+	 */
+	app.post("/api/admin/push/subscribe", async (c) => {
+		const body = await c.req.json<{
+			endpoint?: string;
+			keys?: { p256dh?: string; auth?: string };
+		}>().catch(() => null);
+
+		const endpoint = body?.endpoint ?? "";
+		const p256dh = body?.keys?.p256dh ?? "";
+		const auth = body?.keys?.auth ?? "";
+		// Chỉ nhận địa chỉ https của máy chủ đẩy thật; đây là địa chỉ Worker sẽ tự
+		// gọi tới sau này, nên không để nó thành chỗ trỏ đi đâu cũng được.
+		if (!endpoint.startsWith("https://") || !p256dh || !auth) {
+			return c.json({ error: "invalid_subscription" }, 400);
+		}
+
+		await c.env.DB.prepare(
+			`INSERT INTO push_subscriptions
+			   (endpoint, p256dh, auth, email, user_agent, created_at)
+			 VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+			 ON CONFLICT(endpoint) DO UPDATE SET
+			   p256dh = excluded.p256dh,
+			   auth = excluded.auth,
+			   email = excluded.email,
+			   user_agent = excluded.user_agent,
+			   fail_count = 0`,
+		)
+			.bind(
+				endpoint.slice(0, 512),
+				p256dh,
+				auth,
+				await signedInEmail(c),
+				clampText(c.req.header("user-agent"), 200) || null,
+				Date.now(),
+			)
+			.run();
+
+		return c.json({ ok: true });
+	});
+
+	app.post("/api/admin/push/unsubscribe", async (c) => {
+		const body = await c.req.json<{ endpoint?: string }>().catch(() => null);
+		if (!body?.endpoint) return c.json({ error: "invalid_subscription" }, 400);
+		await c.env.DB.prepare("DELETE FROM push_subscriptions WHERE endpoint = ?")
+			.bind(body.endpoint)
+			.run();
+		return c.json({ ok: true });
+	});
+
+	/**
+	 * Gửi thử một thông báo tới mọi máy đang bật.
+	 *
+	 * Có mặt vì cả chuỗi này không có chỗ nào tự báo hỏng: khoá sai, quyền chưa
+	 * cho, service worker cũ — tất cả đều dẫn tới cùng một hiện tượng là "không
+	 * thấy gì". Một nút bấm ra kết quả ngay là cách duy nhất để biết mình vừa
+	 * cấu hình đúng hay sai.
+	 */
+	app.post("/api/admin/push/test", async (c) =>
+		c.json(
+			await pushToAdmins(c.env, {
+				title: "Tuân AI · thử thông báo",
+				body: "Nếu bạn đọc được dòng này thì thông báo đẩy đã chạy.",
+				url: "/admin#inbox",
+				tag: "tuanai-test",
+			}),
+		),
+	);
 
 	app.patch("/api/admin/submissions/:code", async (c) => {
 		const code = c.req.param("code").toUpperCase();
@@ -571,6 +678,7 @@ const TABLES = [
 	"settings",
 	"daily_usage",
 	"lookup_misses",
+	"push_subscriptions",
 ] as const;
 
 const WRITE_KEYWORDS =

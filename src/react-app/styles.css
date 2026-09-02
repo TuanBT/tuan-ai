@@ -1469,6 +1469,154 @@ select {
 	color: var(--accent);
 }
 
+/* ---- Chuông thông báo trong khu quản trị ----------------------------------
+   Hình chứ không phải chữ: thanh trên cùng trên điện thoại đã chật, mà một cái
+   chuông thì ai cũng đọc ra ngay. Bọc trong một thẻ có `position: relative` để
+   con số chờ duyệt và bảng nhỏ bên dưới cùng lấy nó làm mốc. */
+.bell {
+	position: relative;
+	display: inline-flex;
+}
+
+.bell-btn {
+	position: relative;
+	display: inline-grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	background: none;
+	border: 1px solid var(--line);
+	border-radius: 99px;
+	color: var(--ink);
+	cursor: pointer;
+}
+.bell-btn:hover,
+.bell-btn[aria-expanded="true"] {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+/* Số bài chờ đè lên góc chuông. Viền cùng màu nền để con số tách hẳn khỏi nét
+   vẽ bên dưới, không thì hai thứ dính vào nhau thành một vệt khó đọc. */
+.bell-pip {
+	position: absolute;
+	top: -5px;
+	right: -6px;
+	padding: 2px 5px;
+	font-size: 10px;
+	border: 2px solid var(--bg);
+}
+
+/* Vừa có bài mới tới trong lúc trang đang mở: chuông lắc vài nhịp rồi đứng yên.
+   Lắc mãi thì thành thứ người ta học cách phớt lờ, mà đứng im hoàn toàn thì
+   chẳng ai để ý một con số vừa đổi ở góc màn hình. Người đã tắt hiệu ứng chuyển
+   động trong hệ điều hành thì quy tắc chung ở đầu tệp này dừng nó lại. */
+.bell-btn.ringing {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+.bell-btn.ringing svg {
+	transform-origin: top center;
+	animation: bell-swing 1.4s ease-in-out 3;
+}
+@keyframes bell-swing {
+	0%,
+	55%,
+	100% {
+		transform: rotate(0);
+	}
+	10%,
+	30%,
+	50% {
+		transform: rotate(10deg);
+	}
+	20%,
+	40% {
+		transform: rotate(-10deg);
+	}
+}
+
+/* Bảng nhỏ mở ra dưới chuông. Neo theo mép phải vì chuông luôn nằm ở nửa phải
+   thanh trên; neo trái thì trên điện thoại nó tràn ra khỏi màn hình. */
+.bell-menu {
+	position: absolute;
+	top: calc(100% + 8px);
+	right: 0;
+	z-index: 20;
+	width: 258px;
+	display: grid;
+	gap: 8px;
+	justify-items: start;
+	padding: 12px;
+	text-align: left;
+	background: var(--bg);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	box-shadow: 0 10px 28px rgb(0 0 0 / 0.14);
+}
+.bell-count {
+	margin: 0;
+	font-size: 13px;
+	color: var(--ink);
+}
+.bell-count strong {
+	font-size: 15px;
+}
+.bell-fresh {
+	margin: 0;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--accent);
+}
+/* Chữ giải thích trạng thái.
+
+   Là khối chữ thường chứ không phải hộp flex: dòng chữ ở đây có lúc mang theo
+   một thẻ `code` (“npm run preview”), mà trong hộp flex thì thẻ ấy thành một cột
+   riêng đứng tách hẳn sang bên, cắt câu văn làm đôi.
+
+   Chỉ dòng có chấm báo mới cần xếp hàng ngang, và nó tự nói ra điều đó bằng
+   `.live`. Chấm căn theo mép trên để nằm ngang hàng với dòng chữ đầu tiên chứ
+   không phải giữa cả khối. */
+.bell-note {
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--muted);
+}
+.bell-note.live {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+}
+.bell-note .who-dot {
+	margin-top: 5px;
+}
+.bell-note code {
+	font-size: 11px;
+	white-space: nowrap;
+}
+.bell-line {
+	width: 100%;
+	margin: 2px 0;
+	border: 0;
+	border-top: 1px solid var(--line);
+}
+.bell-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+/* Nút bên trong bảng nhỏ hơn nút ngoài thanh trên: ở đây chúng là lựa chọn phụ
+   sau một dòng chữ, không phải thứ đầu tiên mắt nhìn vào. */
+.bell-menu .ghost-btn {
+	padding: 5px 11px;
+	font-size: 12px;
+}
+.bell-menu .ghost-btn:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+
 .tabs {
 	display: flex;
 	gap: 4px;

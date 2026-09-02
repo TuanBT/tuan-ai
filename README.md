@@ -145,6 +145,9 @@ npx wrangler secret put GOOGLE_CLIENT_ID
 npx wrangler secret put GOOGLE_CLIENT_SECRET
 npx wrangler secret put GITHUB_CLIENT_ID
 npx wrangler secret put GITHUB_CLIENT_SECRET
+npx wrangler secret put VAPID_PUBLIC_KEY    # node scripts/gen-vapid.mjs
+npx wrangler secret put VAPID_PRIVATE_KEY
+npx wrangler secret put VAPID_SUBJECT       # mailto:email-cua-ban
 ```
 
 **Đừng bao giờ** đặt `DEV_ADMIN_BYPASS` bằng `wrangler secret put`.
@@ -221,6 +224,63 @@ bot mà chẳng có gì báo. Giờ thì ngược lại, chạy thật mà khôn
 để bot đổ đầy hộp thư. Chạy trên `localhost` thì vẫn được bỏ qua như cũ, để bạn
 phát triển không vướng.
 
+### Thông báo đẩy khi có bài mới
+
+Trang quản trị vẫn hiện thông báo khi có bài mới, nhưng đó là thông báo do
+chính trang tạo ra: **đóng tab là hết**. Thông báo đẩy (Web Push) đi đường
+khác — Worker gửi thẳng tới máy chủ đẩy của trình duyệt, và máy của bạn hiện
+thông báo kể cả khi không còn tab nào mở.
+
+Không có Firebase ở đây, và cũng không cần: FCM chỉ là một lớp bọc quanh đúng
+hai chuẩn công khai mà `src/worker/lib/push.ts` tự nói — RFC 8291 cho phần mã
+hoá nội dung và RFC 8292 (VAPID) cho chữ ký. Chrome nhận đúng giao thức này dù
+địa chỉ đẩy của nó trỏ về `fcm.googleapis.com`.
+
+**1. Sinh cặp khoá** (một lần cho cả đời trang):
+
+```bash
+node scripts/gen-vapid.mjs
+```
+
+In ra ba dòng. Dán cả ba vào `.dev.vars` cho bản chạy máy.
+
+> Đổi khoá công khai về sau là **mọi máy đã bật phải bật lại từ đầu**: trình
+> duyệt gắn chặt đăng ký với khoá lúc nó được tạo ra. Sinh một lần rồi giữ.
+
+**2. Nạp lên production** — ba lệnh `wrangler secret put` ở mục trên. Khoá công
+khai lộ ra trình duyệt là chuyện bình thường (nó chỉ để đối chiếu chữ ký), khoá
+riêng thì không.
+
+**3. Chạy migration** để có bảng `push_subscriptions`:
+
+```bash
+npx wrangler d1 migrations apply tuan-ai-db --local    # cho bản chạy máy
+npx wrangler d1 migrations apply tuan-ai-db --remote    # production ('npm run ship' tự làm)
+```
+
+**4. Deploy, rồi vào `/admin` bấm vào cái chuông** trên thanh trên cùng →
+**Bật thông báo**. Làm trên từng máy muốn nhận.
+
+Cái chuông là chỗ xem trạng thái: con số trên chuông là số bài đang chờ duyệt,
+chuông gạch chéo nghĩa là máy này sẽ không kêu, và chuông lắc nghĩa là vừa có
+bài mới tới trong lúc bạn đang mở trang. Bật xong, trong bảng của chuông có nút
+**Gửi thử** bắn ngay một thông báo tới mọi máy đang bật — dùng nó để biết mình
+cấu hình đúng, vì cả chuỗi này hỏng thì không có chỗ nào báo đỏ, chỉ là "không
+thấy gì".
+
+**Những chỗ dễ vấp:**
+
+| Hiện tượng | Vì sao |
+| --- | --- |
+| Chạy `npm run dev` thì chuông báo "chỉ báo được khi tab đang mở" | Service worker cố tình không đăng ký ở chế độ dev (xem `main.tsx`), mà không có nó thì không đẩy được. Phải `npm run preview` hoặc deploy thật. |
+| Trên iPhone không có nút bật | Safari chỉ cho đẩy khi trang đã được **Thêm vào Màn hình chính** (iOS 16.4 trở lên). Thêm xong mở từ biểu tượng đó rồi mới bật. |
+| Bật rồi mà im | Bấm **Gửi thử** trong bảng của chuông. Báo "không máy nào nhận" là chưa máy nào đăng ký hoặc khoá VAPID sai. |
+| Đã bấm "chặn" một lần | Trình duyệt không cho hỏi lại. Chuông sẽ nói thẳng điều đó; phải mở cài đặt trang trong trình duyệt bật tay. |
+
+Máy nào gỡ đăng ký thì lần gửi kế tiếp máy chủ đẩy trả 404/410 và hàng đó tự bị
+xoá khỏi bảng — không cần dọn tay. Số máy đang bật xem ở **Dữ liệu → bảng
+`push_subscriptions`**.
+
 ---
 
 ## Vận hành
@@ -242,6 +302,10 @@ Cloudflare.
   liệu thử
 
 Mỗi tab có địa chỉ riêng (`/admin#data`), tải lại trang không bị nhảy về đầu.
+
+**Cái chuông** trên thanh trên cùng mang con số bài đang chờ, cho biết thông báo
+đang bật hay tắt, và mở ra lối đi thẳng vào hộp thư. Nó chỉ có mặt sau khi đã
+đăng nhập — khách lạ mở `/admin` không thấy gì và cũng không tốn lượt gọi nào.
 
 ### Dừng trang để bảo trì
 

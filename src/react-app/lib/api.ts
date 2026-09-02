@@ -141,6 +141,26 @@ export const api = {
 		request<{ new: number; selected: number; latestAt: number | null }>(
 			"/api/admin/pending",
 		),
+	/** Khoá công khai VAPID và số máy đang bật thông báo đẩy. */
+	adminPush: () =>
+		request<{ key: string | null; devices: number }>("/api/admin/push"),
+	adminPushSubscribe: (sub: unknown) =>
+		request<{ ok: true }>("/api/admin/push/subscribe", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(sub),
+		}),
+	adminPushUnsubscribe: (endpoint: string) =>
+		request<{ ok: true }>("/api/admin/push/unsubscribe", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ endpoint }),
+		}),
+	adminPushTest: () =>
+		request<{ sent: number; failed: number; dropped: number; skipped: boolean }>(
+			"/api/admin/push/test",
+			{ method: "POST" },
+		),
 	adminPatch: (code: string, patch: Record<string, unknown>) =>
 		request<{ ok: true }>(`/api/admin/submissions/${code}`, {
 			method: "PATCH",

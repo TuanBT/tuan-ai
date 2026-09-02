@@ -146,6 +146,29 @@ export function ChevronRightIcon(props: IconProps) {
 	);
 }
 
+export function BellIcon(props: IconProps) {
+	return (
+		<Stroke {...props}>
+			<path d="M10.268 21a2 2 0 0 0 3.464 0" />
+			<path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
+		</Stroke>
+	);
+}
+
+/* Chuông gạch chéo: dùng khi thông báo đang tắt hoặc bị trình duyệt chặn. Cùng
+   một cái chuông mà chỉ đổi màu thì không đủ để nhận ra là đang tắt — người mù
+   màu nhìn hai trạng thái ấy y hệt nhau. */
+export function BellOffIcon(props: IconProps) {
+	return (
+		<Stroke {...props}>
+			<path d="M10.268 21a2 2 0 0 0 3.464 0" />
+			<path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742" />
+			<path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05" />
+			<path d="m2 2 20 20" />
+		</Stroke>
+	);
+}
+
 /* Hai dấu hiệu nhận biết kênh, dùng ở chân trang và ở nút xem tác phẩm bên trang
    tra cứu: người ta nhận ra biểu tượng nhanh hơn đọc chữ. */
 

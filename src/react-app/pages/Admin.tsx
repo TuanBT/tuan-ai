@@ -3,17 +3,16 @@ import { Link } from "react-router-dom";
 import { Wordmark } from "../components/Layout";
 import { ArrowLeftIcon } from "../components/icons";
 import {
-	askNotifyPermission,
 	markAdminSeen,
 	notifyNewSubmission,
-	notifyPermission,
-	notifySupported,
 	shortName,
 	useAdminSignal,
 } from "../lib/admin-session";
 import { api } from "../lib/api";
+import { usePush } from "../lib/push";
 import { DataPanel } from "./admin/DataPanel";
 import { Inbox } from "./admin/Inbox";
+import { NotifyBell } from "./admin/NotifyBell";
 import { Login } from "./admin/Login";
 import { SettingsPanel } from "./admin/SettingsPanel";
 import { setProdPreview } from "./admin/shared";
@@ -52,7 +51,9 @@ export function Admin() {
 
 	const waiting = pending?.new ?? 0;
 
-	useNewSubmissionAlerts(arrived, waiting);
+	const push = usePush(Boolean(me?.session));
+	// Đã bật đẩy thì để service worker lo: hiện cả hai là mỗi bài mới kêu hai lần.
+	useNewSubmissionAlerts(arrived, waiting, push.state === "on");
 	useTitleBadge(waiting, Boolean(me?.session));
 
 	function goTab(next: Tab) {
@@ -109,7 +110,12 @@ export function Admin() {
 					<Link className="ghost-btn" to="/">
 						<ArrowLeftIcon size={15} /> Trang chủ
 					</Link>
-					<NotifyToggle />
+					<NotifyBell
+						push={push}
+						waiting={waiting}
+						arrived={arrived}
+						onOpenInbox={() => goTab("inbox")}
+					/>
 					{me.devBypassAvailable && (
 						<button
 							type="button"
@@ -197,7 +203,7 @@ export function Admin() {
  * tab quản trị nằm sau mười tab khác cả buổi, nên phải có đường đi ra ngoài
  * cửa sổ trình duyệt mới gọi là báo được.
  */
-function useNewSubmissionAlerts(arrived: number, waiting: number) {
+function useNewSubmissionAlerts(arrived: number, waiting: number, quiet: boolean) {
 	const notified = useRef(0);
 
 	useEffect(() => {
@@ -207,8 +213,8 @@ function useNewSubmissionAlerts(arrived: number, waiting: number) {
 		}
 		if (arrived === notified.current) return;
 		notified.current = arrived;
-		notifyNewSubmission(waiting);
-	}, [arrived, waiting]);
+		if (!quiet) notifyNewSubmission(waiting);
+	}, [arrived, waiting, quiet]);
 }
 
 /**
@@ -230,27 +236,4 @@ function useTitleBadge(waiting: number, signedIn: boolean) {
 			document.title = base;
 		};
 	}, [waiting, signedIn]);
-}
-
-/**
- * Công tắc xin quyền thông báo.
- *
- * Chỉ hiện khi còn xin được: trình duyệt đã bị bấm "chặn" thì không hỏi lại
- * được nữa, mà một cái nút bấm vào không xảy ra gì thì tệ hơn là không có nút.
- */
-function NotifyToggle() {
-	const [permission, setPermission] = useState(notifyPermission);
-
-	if (!notifySupported() || permission !== "default") return null;
-
-	return (
-		<button
-			type="button"
-			className="ghost-btn"
-			title="Cho trình duyệt báo khi có bài mới, kể cả lúc bạn đang ở tab khác"
-			onClick={() => askNotifyPermission().then(setPermission)}
-		>
-			Bật thông báo
-		</button>
-	);
 }

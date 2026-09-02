@@ -17,3 +17,10 @@ GITHUB_CLIENT_SECRET=""
 # Để trống thì bỏ qua bước kiểm tra captcha khi chạy local.
 TURNSTILE_SITE_KEY=""
 TURNSTILE_SECRET=""
+
+# Thông báo đẩy (Web Push). Sinh cặp khoá bằng: node scripts/gen-vapid.mjs
+# Khoá công khai lộ ra trình duyệt là chuyện bình thường; khoá riêng thì không:
+# trên production nạp bằng `npx wrangler secret put VAPID_PRIVATE_KEY`.
+VAPID_PUBLIC_KEY=""
+VAPID_PRIVATE_KEY=""
+VAPID_SUBJECT="mailto:bttvn.4t@gmail.com"

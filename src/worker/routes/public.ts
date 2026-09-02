@@ -2,6 +2,7 @@ import { Hono, type MiddlewareHandler } from "hono";
 import { requireAdmin } from "./auth";
 import { blobs, imageKey } from "../lib/storage";
 import { lookupGuard, noteLookupMiss, overLookupLimit } from "../lib/lookup";
+import { pushNewSubmission } from "../lib/push";
 import {
 	bumpUsage,
 	parseUsage,
@@ -423,6 +424,19 @@ export function publicRoutes() {
 			kv_writes: files.length,
 			bytes,
 		});
+
+		// Báo cho chủ trang, kể cả khi tab quản trị đã đóng.
+		//
+		// Chạy tiếp sau khi đã trả lời xong: người gửi bài không việc gì phải đợi
+		// ba máy chủ đẩy trả lời, và thông báo hỏng cũng không được phép làm hỏng
+		// một lượt gửi đã ghi xuống cơ sở dữ liệu.
+		const ping = pushNewSubmission(c.env, code);
+		try {
+			c.executionCtx.waitUntil(ping);
+		} catch {
+			// Ngoài môi trường Worker thì không có `executionCtx`. `pushNewSubmission`
+			// tự nuốt mọi lỗi nên bỏ mặc lời hứa ở đây là an toàn.
+		}
 
 		return c.json({ code });
 	});
