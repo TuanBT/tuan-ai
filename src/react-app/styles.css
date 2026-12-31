@@ -219,6 +219,33 @@ select {
 	background: var(--accent);
 }
 
+/* Lối sang trang trại agent (trangtrai.tuan-ai.com), chỉ hiện ở trang chủ. */
+.farm-link {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	font-size: 13.5px;
+	line-height: 1.4;
+	color: var(--muted);
+	text-decoration: none;
+}
+.farm-link:hover {
+	background: var(--field);
+}
+.farm-link img {
+	flex: none;
+	border-radius: var(--radius-sm);
+	image-rendering: pixelated;
+}
+.farm-link strong {
+	display: block;
+	font-size: 15px;
+	color: var(--ink);
+}
+
 /* Số bài đang lưu trên máy, cái nhắc người dùng rằng họ có bài để xem lại. */
 .pip {
 	font-style: normal;

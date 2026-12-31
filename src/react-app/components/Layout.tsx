@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { NavLink, Link } from "react-router-dom";
+import { NavLink, Link, useLocation } from "react-router-dom";
 import { useLang } from "../lib/lang-context";
 import { mine, subscribeMine } from "../lib/mine";
 import { useSiteConfig } from "../lib/site-config";
@@ -24,6 +24,7 @@ export function Layout({
 	const { lang, t } = useLang();
 	const savedCount = useMineCount();
 	const { config } = useSiteConfig();
+	const { pathname } = useLocation();
 
 	return (
 		<div className="page">
@@ -56,6 +57,18 @@ export function Layout({
 			</nav>
 
 			<MaintenanceBanner />
+
+			{/* Lối sang trang trại agent, một trang riêng ở tên miền phụ. Chỉ ở trang
+			    chủ: người đang tra bài hay đọc điều khoản không cần được mời đi đâu. */}
+			{pathname === "/" && (
+				<a className="farm-link" href="https://trangtrai.tuan-ai.com">
+					<img src="/icons/trangtrai.png" alt="" width="44" height="44" />
+					<span>
+						<strong>{t.farmName}</strong>
+						{t.farmHint}
+					</span>
+				</a>
+			)}
 
 			{children}
 

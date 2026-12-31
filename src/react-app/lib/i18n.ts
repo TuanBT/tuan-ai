@@ -32,6 +32,8 @@ interface Dictionary {
 	navTerms: string;
 	navPrivacy: string;
 	footerChannels: string;
+	farmName: string;
+	farmHint: string;
 	backHome: string;
 	copyCode: string;
 	copied: string;
@@ -148,6 +150,8 @@ export const copy: Record<Lang, Dictionary> = {
 		navTerms: "Điều khoản",
 		navPrivacy: "Quyền riêng tư",
 		footerChannels: "Xem kênh trên",
+		farmName: "Trang trại 15 đô",
+		farmHint: "Một bầy AI sống bằng tiền thật. Vào xem chúng sống được bao lâu.",
 		backHome: "Trang chủ",
 		copyCode: "Chép mã",
 		copied: "Đã chép!",
@@ -290,6 +294,8 @@ export const copy: Record<Lang, Dictionary> = {
 		navTerms: "Terms",
 		navPrivacy: "Privacy",
 		footerChannels: "Watch on",
+		farmName: "The $15 farm",
+		farmHint: "A herd of AIs living on real money. See how long they last.",
 		backHome: "Home",
 		copyCode: "Copy code",
 		copied: "Copied!",
