@@ -1,7 +1,7 @@
 {
 	"name": "Tuân AI",
 	"short_name": "Tuân AI",
-	"description": "Clip AI: nét vẽ đứng yên bỗng biết chạy.",
+	"description": "Trang của Tuân AI.",
 	"start_url": "/",
 	"display": "standalone",
 	"orientation": "portrait-primary",

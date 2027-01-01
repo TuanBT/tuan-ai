@@ -51,8 +51,9 @@ const FALLBACK: Settings = {
 	maintenance_mode: false,
 	maintenance_note: "",
 	site_title: "Tuân AI",
-	tagline_vi: "Nét vẽ biết chạy",
-	tagline_en: "Drawings that drive",
+	// Rỗng thì dưới logo chỉ có tên. Muốn có lời giới thiệu thì điền ở /admin.
+	tagline_vi: "",
+	tagline_en: "",
 	// Rỗng nghĩa là chưa khai báo, giao diện giấu hẳn nút thay vì dẫn đi đâu đó.
 	tiktok_url: "",
 	youtube_url: "",

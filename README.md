@@ -1,6 +1,7 @@
 # Tuân AI
 
-Landing page giới thiệu kênh clip AI, dẫn sang TikTok và YouTube.
+Trang chủ của Tuân AI: tên, một cảnh vẽ, lối sang TikTok, YouTube và trang trại
+agent. Cố ý không kể đang làm gì.
 
 Trang này từng là hộp thu ý tưởng: người xem gửi ảnh kèm mô tả, chủ trang duyệt
 rồi dựng clip. Biểu mẫu đã gỡ và đã ngừng nhận bài, nhưng khu quản trị, dữ liệu

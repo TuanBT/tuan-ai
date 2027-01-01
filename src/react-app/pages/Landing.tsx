@@ -1,16 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { Link } from "react-router-dom";
 import { SiteFooter } from "../components/Footer";
-import { LangToggle, ThemeToggle, Wordmark } from "../components/Layout";
+import { LangToggle, ThemeToggle } from "../components/Layout";
 import { TikTokMark, YouTubeMark } from "../components/icons";
 import { useLang } from "../lib/lang-context";
 import { useSiteConfig } from "../lib/site-config";
-import { CubScene } from "./landing/CubScene";
-import { channelHandle, FALLBACK_CHANNELS, landingCopy } from "./landing/copy";
-import { Vignette, type VignetteKind } from "./landing/Vignettes";
+import { AiScene } from "./landing/AiScene";
+import { channelHandle, FALLBACK_CHANNELS, FALLBACK_TITLE, landingCopy } from "./landing/copy";
 import "./landing/landing.css";
-
-const KINDS: VignetteKind[] = ["painting", "object", "sketch"];
 
 function prefersStill(): boolean {
 	return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
@@ -19,106 +15,75 @@ function prefersStill(): boolean {
 /**
  * Trang chủ.
  *
+ * Chỉ có tên, một cảnh vẽ và các lối đi, không kể đang làm gì. Có sản phẩm mới
+ * thì thêm một thẻ `.door` nữa.
+ *
  * Không nằm sau hàng rào bảo trì và không chờ máy chủ: mọi thứ ở đây là chữ và
- * hình tĩnh, chỉ có hai đường dẫn kênh hỏi từ `/api/config`, mà cũng đã có sẵn
- * bản dùng tạm. Cơ sở dữ liệu hỏng thì trang này vẫn hiện đủ.
+ * hình tĩnh, chỉ có tên và hai đường dẫn kênh hỏi từ `/api/config`, mà cũng đã có
+ * sẵn bản dùng tạm. Cơ sở dữ liệu hỏng thì trang này vẫn hiện đủ.
  */
 export function Landing() {
 	const { lang, t } = useLang();
 	const text = landingCopy[lang];
 	const { config } = useSiteConfig();
 	const channels = config?.channels ?? FALLBACK_CHANNELS;
+	// Chữ đầu viết bằng chữ tập viết, phần còn lại bằng chữ in đậm.
+	const [drawn, ...printed] = (config?.siteTitle ?? FALLBACK_TITLE).split(" ");
 
 	return (
 		<div className="landing">
 			<div className="sheet">
 				<header className="topbar wrap">
-					<Link className="wordmark" to="/">
-						<img className="wordmark-logo" src="/icons/icon.svg" alt="" width="28" height="28" />
-						<span className="wordmark-name">
-							<Wordmark title={config?.siteTitle} />
-						</span>
-					</Link>
+					{/* Không kèm tên như các trang khác: tên đã là tiêu đề ngay bên dưới. */}
+					<img className="wordmark-logo" src="/icons/icon.svg" alt="" width="28" height="28" />
 					<div className="topbar-tools">
 						<ThemeToggle />
 						<LangToggle />
 					</div>
 				</header>
 
-				<div className="intro wrap">
-					<h1>
-						<span className="drawn">{text.titleDrawn}</span>{" "}
-						<span className="printed">{text.titleReal}</span>
-					</h1>
-					<div className="intro-side">
-						<p>{text.lead}</p>
-						<div className="intro-actions">
-							{channels.tiktok && (
-								<a className="btn btn-main" href={channels.tiktok} target="_blank" rel="noopener noreferrer">
-									<TikTokMark />
-									{text.watchTiktok}
-								</a>
-							)}
-							{channels.youtube && (
-								<a className="btn" href={channels.youtube} target="_blank" rel="noopener noreferrer">
-									<YouTubeMark />
-									{text.watchYoutube}
-								</a>
-							)}
-						</div>
-					</div>
-				</div>
+				<h1 className="wrap">
+					<span className="drawn">{drawn}</span>{" "}
+					<span className="printed">{printed.join(" ")}</span>
+				</h1>
 
-				<Stage label={text.wipeLabel} hint={text.wipeHint} note={text.noteCat} />
+				<main className="wrap">
+					<Stage label={text.wipeLabel} hint={text.wipeHint} note={text.note} />
+
+					<nav className="doors" aria-label={text.doorsLabel}>
+						{channels.tiktok && (
+							<a className="door" href={channels.tiktok} target="_blank" rel="noopener noreferrer">
+								<span className="door-icon door-tiktok">
+									<TikTokMark size={30} />
+								</span>
+								<span>
+									<strong>TikTok</strong>
+									{channelHandle(channels.tiktok)}
+								</span>
+							</a>
+						)}
+						{channels.youtube && (
+							<a className="door" href={channels.youtube} target="_blank" rel="noopener noreferrer">
+								<span className="door-icon door-youtube">
+									<YouTubeMark size={32} />
+								</span>
+								<span>
+									<strong>YouTube</strong>
+									{channelHandle(channels.youtube)}
+								</span>
+							</a>
+						)}
+						{/* Trang trại agent là một trang riêng ở tên miền phụ. */}
+						<a className="door" href="https://trangtrai.tuan-ai.com">
+							<img className="door-icon" src="/icons/trangtrai.png" alt="" width="60" height="60" />
+							<span>
+								<strong>{t.farmName}</strong>
+								{t.farmHint}
+							</span>
+						</a>
+					</nav>
+				</main>
 			</div>
-
-			<main>
-				{/* Lối sang trang trại agent, một trang riêng ở tên miền phụ. */}
-				<a className="farm-link wrap" href="https://trangtrai.tuan-ai.com">
-					<img src="/icons/trangtrai.png" alt="" width="72" height="72" />
-					<span>
-						<strong>{t.farmName}</strong>
-						{t.farmHint}
-					</span>
-				</a>
-
-				<section className="kinds wrap">
-					<h2>{text.kindsTitle}</h2>
-					<div className="kinds-grid">
-						{KINDS.map((kind) => (
-							<Kind key={kind} kind={kind} {...text.kinds[kind]} />
-						))}
-					</div>
-				</section>
-
-				{(channels.tiktok || channels.youtube) && (
-					<section className="follow">
-						<div className="wrap">
-							<h2>{text.followTitle}</h2>
-							<div className="follow-links">
-								{channels.tiktok && (
-									<a href={channels.tiktok} target="_blank" rel="noopener noreferrer">
-										<TikTokMark size={34} />
-										<span>
-											<small>TikTok</small>
-											{channelHandle(channels.tiktok)}
-										</span>
-									</a>
-								)}
-								{channels.youtube && (
-									<a href={channels.youtube} target="_blank" rel="noopener noreferrer">
-										<YouTubeMark size={34} />
-										<span>
-											<small>YouTube</small>
-											{channelHandle(channels.youtube)}
-										</span>
-									</a>
-								)}
-							</div>
-						</div>
-					</section>
-				)}
-			</main>
 
 			<div className="wrap">
 				<SiteFooter channels={false} />
@@ -127,11 +92,11 @@ export function Landing() {
 	);
 }
 
-/** Chỗ vạch dừng lại sau màn mở đầu: đuôi xe còn là nét vẽ, mèo đã có màu. */
-const REST = 44;
+/** Chỗ vạch dừng lại sau màn mở đầu: đúng giữa robot, nửa nét vẽ nửa có màu. */
+const REST = 50;
 
 /**
- * Cảnh phố với vạch kéo ngang.
+ * Hình minh hoạ với vạch kéo ngang.
  *
  * Kéo bằng chuột và ngón tay do cả khung cảnh tự bắt lấy, không dựa vào thanh
  * trượt: trên iPhone, `<input type="range">` chỉ chạy khi đặt ngón tay trúng cái
@@ -188,9 +153,9 @@ function Stage({ label, hint, note }: { label: string; hint: string; note: strin
 				if (event.currentTarget.hasPointerCapture(event.pointerId)) follow(event);
 			}}
 		>
-			<CubScene variant="sketch" note={note} />
+			<AiScene variant="sketch" note={note} />
 			<div className="stage-real">
-				<CubScene variant="real" />
+				<AiScene variant="real" />
 			</div>
 
 			<input
@@ -214,39 +179,17 @@ function Stage({ label, hint, note }: { label: string; hint: string; note: strin
 	);
 }
 
-function Kind({ kind, title, body }: { kind: VignetteKind; title: string; body: string }) {
-	const ref = useRef<HTMLElement>(null);
-	const onScreen = useOnScreen(ref, 0.45);
-	// Đã lên màu thì giữ nguyên, cuộn qua cuộn lại không bắt xem lại từ đầu.
-	const [seen, setSeen] = useState(false);
-	if (onScreen && !seen) setSeen(true);
-
-	return (
-		<article
-			ref={ref}
-			className={`kind kind-${kind}${seen ? " live" : ""}${onScreen ? "" : " resting"}`}
-		>
-			<div className="kind-art">
-				<Vignette kind={kind} />
-			</div>
-			<h3>{title}</h3>
-			<p>{body}</p>
-		</article>
-	);
-}
-
 /** Cảnh nào khuất màn hình thì cho nghỉ, đỡ hao pin điện thoại. */
-function useOnScreen(ref: React.RefObject<HTMLElement | null>, threshold = 0) {
+function useOnScreen(ref: React.RefObject<HTMLElement | null>) {
 	const [onScreen, setOnScreen] = useState(false);
 	useEffect(() => {
 		const node = ref.current;
 		if (!node) return;
-		const observer = new IntersectionObserver(
-			([entry]) => setOnScreen(entry.isIntersecting),
-			{ threshold },
+		const observer = new IntersectionObserver(([entry]) =>
+			setOnScreen(entry.isIntersecting),
 		);
 		observer.observe(node);
 		return () => observer.disconnect();
-	}, [ref, threshold]);
+	}, [ref]);
 	return onScreen;
 }
