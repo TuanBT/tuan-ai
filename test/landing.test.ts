@@ -7,7 +7,7 @@ import {
 
 describe("tên kênh hiện trên trang chủ", () => {
 	it("lấy đúng phần @tên từ đường dẫn", () => {
-		expect(channelHandle(FALLBACK_CHANNELS.tiktok)).toBe("@tuan_0820");
+		expect(channelHandle(FALLBACK_CHANNELS.tiktok)).toBe("@tuan_ai_0820");
 		expect(channelHandle(FALLBACK_CHANNELS.youtube)).toBe("@tuan-ai-0820");
 		expect(channelHandle("https://www.tiktok.com/@a.b/?lang=vi")).toBe("@a.b");
 	});

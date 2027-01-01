@@ -11,7 +11,7 @@ import type { Lang } from "../../lib/i18n";
 export const FALLBACK_TITLE = "Tuân AI";
 
 export const FALLBACK_CHANNELS = {
-	tiktok: "https://www.tiktok.com/@tuan_0820",
+	tiktok: "https://www.tiktok.com/@tuan_ai_0820",
 	youtube: "https://www.youtube.com/@tuan-ai-0820",
 };
 
@@ -39,7 +39,7 @@ export const landingCopy: Record<Lang, LandingCopy> = {
 	},
 };
 
-/** "https://www.tiktok.com/@tuan_0820?lang=vi" → "@tuan_0820". */
+/** "https://www.tiktok.com/@tuan_ai_0820?lang=vi" → "@tuan_ai_0820". */
 export function channelHandle(url: string): string {
 	try {
 		const { hostname, pathname } = new URL(url);
