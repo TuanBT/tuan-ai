@@ -43,8 +43,9 @@ function PrivacyVi() {
 			<section>
 				<h2>1. Dữ liệu chúng tôi thu thập</h2>
 				<p>
-					Khi bạn gửi bài qua biểu mẫu trên trang, chúng tôi lưu lại các
-					thông tin sau:
+					Trang đã ngừng nhận bài gửi, nên không thu thập thêm ảnh hay thông
+					tin liên hệ nào nữa. Với những bài gửi qua biểu mẫu trước đây,
+					chúng tôi đã lưu lại:
 				</p>
 				<ul>
 					<li>
@@ -137,7 +138,11 @@ function PrivacyEn() {
 		<>
 			<section>
 				<h2>1. Data We Collect</h2>
-				<p>When you submit an idea through our form, we store:</p>
+				<p>
+					The site no longer accepts submissions, so no new photos or contact
+					details are collected. For ideas sent through the earlier form, we
+					stored:
+				</p>
 				<ul>
 					<li>
 						<strong>Display name</strong>: the name you want shown when your

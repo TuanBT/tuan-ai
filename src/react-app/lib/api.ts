@@ -47,17 +47,6 @@ export interface Submission {
 	imageUrls: string[];
 }
 
-export interface GalleryItem {
-	nickname: string;
-	/** Lúc người gửi đặt bài. Bảng không ghi lúc clip lên kênh, xem `/api/gallery`. */
-	createdAt: number;
-	/** Link clip trên TikTok, nếu đã đăng. */
-	publishedTiktok: string | null;
-	/** Link clip trên YouTube, nếu đã đăng. */
-	publishedYoutube: string | null;
-	thumb: string | null;
-}
-
 export class ApiError extends Error {
 	constructor(public code: string) {
 		super(code);
@@ -108,11 +97,8 @@ export const INBOX_PAGE = 24;
 
 export const api = {
 	config: () => request<SiteConfig>("/api/config"),
-	gallery: () => request<{ items: GalleryItem[] }>("/api/gallery"),
 	lookup: (code: string) =>
 		request<Submission>(`/api/s/${encodeURIComponent(code)}`),
-	submit: (form: FormData) =>
-		request<{ code: string }>("/api/submit", { method: "POST", body: form }),
 
 	me: () =>
 		request<{

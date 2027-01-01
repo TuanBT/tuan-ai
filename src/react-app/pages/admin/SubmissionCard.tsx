@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { AdminStyle, AdminSubmission } from "../../lib/api";
-import { formatBytes } from "../../lib/compress";
+import { formatBytes } from "../../lib/format";
 import { formatDateTime } from "../../lib/datetime";
 import { api } from "../../lib/api";
 import { styleNames } from "../../lib/styles";

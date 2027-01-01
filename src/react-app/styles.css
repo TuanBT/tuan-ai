@@ -68,16 +68,8 @@
 
 /* Ảnh chụp thường sáng hơn hẳn nền tối; hạ một chút cho đỡ chói. */
 [data-theme="dark"] .thumb img,
-[data-theme="dark"] .gallery-item img,
 [data-theme="dark"] .card-imgs img {
 	filter: brightness(0.94);
-}
-
-/* Nền tối thì "nổi lên" phải là sáng hơn, không phải tối hơn như bản sáng; và
-   bóng đổ đen trên nền đen thì bằng không nhìn thấy gì. */
-[data-theme="dark"] .mainnav a.active {
-	background: #322e3d;
-	box-shadow: none;
 }
 
 * {
@@ -176,75 +168,7 @@ select {
 	margin-top: 1px;
 }
 
-/* ---------- điều hướng chính ---------- */
-
-/* Hai ô lớn bằng nhau, đủ rộng cho ngón tay. Trang chỉ có hai chỗ để đi, nên
-   đừng bắt người dùng đọc menu, cứ bày cả hai ra. */
-.mainnav {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 4px;
-	padding: 4px;
-	background: var(--field);
-	border: 1px solid var(--line);
-	border-radius: 99px;
-}
-.mainnav a {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 6px;
-	padding: 9px 10px;
-	border-radius: 99px;
-	font-size: 14px;
-	font-weight: 600;
-	color: var(--muted);
-	text-decoration: none;
-	text-align: center;
-	transition: background 0.15s, color 0.15s;
-}
-.mainnav a:hover {
-	color: var(--ink);
-}
-.mainnav a.active {
-	background: var(--bg);
-	color: var(--ink);
-	box-shadow: 0 1px 3px rgb(0 0 0 / 0.09);
-}
-.mainnav a.active::before {
-	content: "";
-	width: 6px;
-	height: 6px;
-	border-radius: 50%;
-	background: var(--accent);
-}
-
-/* Lối sang trang trại agent (trangtrai.tuan-ai.com), chỉ hiện ở trang chủ. */
-.farm-link {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	padding: 10px 12px;
-	border: 1px solid var(--line);
-	border-radius: var(--radius);
-	font-size: 13.5px;
-	line-height: 1.4;
-	color: var(--muted);
-	text-decoration: none;
-}
-.farm-link:hover {
-	background: var(--field);
-}
-.farm-link img {
-	flex: none;
-	border-radius: var(--radius-sm);
-	image-rendering: pixelated;
-}
-.farm-link strong {
-	display: block;
-	font-size: 15px;
-	color: var(--ink);
-}
+/* ---------- con số đếm ---------- */
 
 /* Số bài đang lưu trên máy, cái nhắc người dùng rằng họ có bài để xem lại. */
 .pip {
@@ -331,11 +255,6 @@ select {
 	color: var(--muted);
 	font-size: 15px;
 }
-.hero-desc {
-	font-size: 14px;
-	line-height: 1.55;
-	text-wrap: balance;
-}
 
 /* ---------- nút sang kênh ---------- */
 
@@ -365,8 +284,6 @@ select {
 .channels a svg {
 	flex: none;
 }
-/* ---------- ba bước ---------- */
-
 /* ---------- biểu mẫu ---------- */
 
 .form {
@@ -386,28 +303,6 @@ select {
 	display: flex;
 	flex-direction: column;
 	gap: 10px;
-}
-.step-head {
-	display: flex;
-	align-items: center;
-	gap: 9px;
-	margin: 0;
-	font-size: 16px;
-	font-weight: 700;
-	letter-spacing: -0.015em;
-}
-.step-num {
-	width: 24px;
-	height: 24px;
-	flex: none;
-	display: grid;
-	place-items: center;
-	border-radius: 50%;
-	background: var(--accent);
-	color: var(--accent-ink);
-	font-family: var(--mono);
-	font-size: 12px;
-	font-weight: 700;
 }
 
 /*
@@ -482,15 +377,7 @@ select {
 	border-color: var(--accent);
 	background: var(--chip);
 }
-.drop-title {
-	font-size: 15px;
-	font-weight: 700;
-	color: var(--accent);
-}
-.drop-sub {
-	font-size: 12.5px;
-	color: var(--muted);
-}
+
 .drop input {
 	position: absolute;
 	width: 1px;
@@ -529,39 +416,7 @@ select {
 	background: none;
 	cursor: zoom-in;
 }
-.thumb-remove {
-	position: absolute;
-	top: 5px;
-	right: 5px;
-	width: 24px;
-	height: 24px;
-	border-radius: 50%;
-	border: 0;
-	background: rgba(20, 18, 24, 0.72);
-	color: #fff;
-	font-size: 15px;
-	line-height: 1;
-	cursor: pointer;
-	display: grid;
-	place-items: center;
-}
-.thumb-size {
-	position: absolute;
-	left: 5px;
-	bottom: 5px;
-	font-family: var(--mono);
-	font-size: 10px;
-	padding: 2px 5px;
-	border-radius: 4px;
-	background: rgba(20, 18, 24, 0.66);
-	color: #fff;
-}
 
-.chips {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 7px;
-}
 .chip {
 	font-size: 13.5px;
 	padding: 8px 14px;
@@ -592,23 +447,6 @@ select {
 	flex-direction: column;
 	gap: 7px;
 	margin-top: 10px;
-}
-/* Chip tự mờ đi khi bị khoá, nhưng nhãn của chúng thì không; để nguyên thì
-   dòng chữ đứng sáng trên một hàng đã tắt, trông như vẫn còn việc phải làm. */
-.styles.aside .hint {
-	opacity: 0.4;
-}
-
-/* Lối thoát cuối bước: một vạch ngăn cho thấy đây không còn là phần khai báo
-   nữa, rồi lời hỏi và nút nằm cùng một dòng như một câu đối đáp. */
-.delegate {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 6px 10px;
-	margin-top: 4px;
-	padding-top: 12px;
-	border-top: 1px dashed var(--line);
 }
 
 /* ---------- gợi ý ý tưởng ---------- */
@@ -655,14 +493,6 @@ select {
 .textarea:disabled {
 	opacity: 0.5;
 	cursor: default;
-}
-
-.counter {
-	align-self: flex-end;
-	font-family: var(--mono);
-	font-size: 11px;
-	color: var(--faint);
-	font-variant-numeric: tabular-nums;
 }
 
 .consent {
@@ -773,14 +603,6 @@ select {
 	color: var(--bad);
 }
 
-.clock {
-	font-family: var(--mono);
-	font-size: 30px;
-	letter-spacing: 0.02em;
-	font-variant-numeric: tabular-nums;
-	font-weight: 600;
-}
-
 /* Cả ô mã là một nút chép: gõ tay tám chữ số trên điện thoại quá dễ sai. */
 .code-box {
 	display: flex;
@@ -846,12 +668,6 @@ select {
 	text-decoration: none;
 }
 
-.section-head {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-}
-
 /* Khung rỗng: nói rõ vì sao trống và bấm gì tiếp theo, thay vì bỏ mặc. */
 .empty {
 	display: flex;
@@ -874,94 +690,6 @@ select {
 	text-decoration: none;
 	padding: 10px 18px;
 	font-size: 14px;
-}
-
-/* ---------- thư viện tác phẩm ---------- */
-
-.gallery {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
-	border-top: 1px solid var(--line);
-	padding-top: 20px;
-}
-.gallery h2 {
-	margin: 0;
-	font-size: 15px;
-	font-weight: 700;
-}
-.gallery-grid {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 8px;
-}
-.gallery-item {
-	position: relative;
-	aspect-ratio: 9 / 13;
-	border-radius: var(--radius-sm);
-	overflow: hidden;
-	background: var(--field);
-	border: 1px solid var(--line);
-	display: block;
-}
-.gallery-item img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-	display: block;
-}
-/* Tên và ngày gửi nằm chung một dải mờ dưới đáy ô, chứ không phải hai lớp phủ
-   chồng lên nhau: chỉ cần một lần chuyển màu là chữ đọc được trên mọi tấm ảnh. */
-.gallery-cap {
-	position: absolute;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	display: flex;
-	flex-direction: column;
-	gap: 1px;
-	padding: 16px 7px 5px;
-	background: linear-gradient(transparent, rgba(20, 18, 24, 0.82));
-}
-.gallery-name {
-	font-size: 11px;
-	font-weight: 600;
-	line-height: 1.25;
-	color: #fff;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-/* Ngày nên nhạt hơn tên: người xem tìm tên trước, ngày chỉ để liếc qua. Chữ
-   thường chứ không phải chữ máy, vì tháng giờ viết thành chữ. */
-.gallery-date {
-	font-size: 10px;
-	font-weight: 500;
-	line-height: 1.3;
-	color: rgb(255 255 255 / 0.74);
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-.gallery-links {
-	position: absolute;
-	top: 5px;
-	right: 5px;
-	display: flex;
-	gap: 4px;
-}
-.gallery-links a {
-	display: grid;
-	place-items: center;
-	width: 28px;
-	height: 28px;
-	border-radius: 50%;
-	background: rgba(20, 18, 24, 0.55);
-	color: #fff;
-	transition: background 0.15s;
-}
-.gallery-links a:hover {
-	background: rgba(20, 18, 24, 0.82);
 }
 
 /* ---------- xem ảnh toàn màn hình ---------- */
@@ -1270,7 +998,6 @@ select {
 
 /* ---------- tra cứu ---------- */
 
-
 .lookup-row {
 	display: flex;
 	gap: 8px;
@@ -1337,11 +1064,6 @@ select {
 	align-items: center;
 	justify-content: space-between;
 	gap: 12px;
-}
-.detail-code {
-	font-family: var(--mono);
-	font-weight: 700;
-	letter-spacing: 0.05em;
 }
 
 /* ---------- chặng đường của một bài ---------- */
@@ -2185,12 +1907,4 @@ a svg {
 	display: inline-flex;
 	align-items: center;
 	gap: 5px;
-}
-
-/* Huy hiệu chỉ có mỗi dấu tích, không có chữ: bỏ khoảng đệm ngang của viên
-   thuốc chữ, nếu không một dấu tích lại nằm giữa một viên thuốc dài ngoằng. */
-.icon-badge {
-	display: inline-grid;
-	place-items: center;
-	padding: 7px;
 }

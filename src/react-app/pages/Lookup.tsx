@@ -312,9 +312,6 @@ function LookupView({ code }: { code: string | undefined }) {
 				{saved.length === 0 ? (
 					<div className="empty">
 						<p>{t.mineEmpty}</p>
-						<Link className="cta-ghost" to="/">
-							{t.navSubmit}
-						</Link>
 					</div>
 				) : (
 					<>

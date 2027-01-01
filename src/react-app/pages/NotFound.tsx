@@ -36,7 +36,7 @@ export function NotFound() {
 				<p>{t.notFoundBody}</p>
 				<div className="panel-actions">
 					<Link className="cta" to="/">
-						{t.navSubmit}
+						{t.backHome}
 					</Link>
 					<Link className="cta-ghost" to="/r">
 						{t.navMine}

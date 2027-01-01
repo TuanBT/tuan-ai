@@ -1,7 +1,7 @@
 {
 	"name": "Tuân AI",
 	"short_name": "Tuân AI",
-	"description": "Gửi ảnh, nhận clip AI vui vẻ.",
+	"description": "Clip AI: nét vẽ đứng yên bỗng biết chạy.",
 	"start_url": "/",
 	"display": "standalone",
 	"orientation": "portrait-primary",

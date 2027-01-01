@@ -51,8 +51,8 @@ const FALLBACK: Settings = {
 	maintenance_mode: false,
 	maintenance_note: "",
 	site_title: "Tuân AI",
-	tagline_vi: "Gửi ảnh, nhận clip AI vui vẻ",
-	tagline_en: "Send photos, get fun AI clips",
+	tagline_vi: "Nét vẽ biết chạy",
+	tagline_en: "Drawings that drive",
 	// Rỗng nghĩa là chưa khai báo, giao diện giấu hẳn nút thay vì dẫn đi đâu đó.
 	tiktok_url: "",
 	youtube_url: "",

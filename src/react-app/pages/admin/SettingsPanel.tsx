@@ -63,7 +63,10 @@ export function SettingsPanel() {
 			<div className="row">
 				<div className="row-label">
 					<strong>Nhận bài</strong>
-					<small>Tắt thì trang chủ hiện thông báo tạm ngưng.</small>
+					<small>
+						Trang chủ không còn biểu mẫu gửi bài, nên công tắc này chỉ đóng mở
+						API. Cứ để đóng.
+					</small>
 				</div>
 				<button
 					type="button"
@@ -81,10 +84,9 @@ export function SettingsPanel() {
 				<div className="row-label">
 					<strong>Bảo trì</strong>
 					<small>
-						Bật thì cả trang chủ và trang tra cứu đóng lại, chỉ còn thông báo
-						bảo trì; API gửi bài và tra cứu cũng trả 503. Điều khoản, quyền
-						riêng tư và khu quản trị vẫn vào được, và bạn (khi đang đăng nhập
-						quản trị) vẫn xem được trang như bình thường.
+						Bật thì trang tra cứu đóng lại, chỉ còn thông báo bảo trì; API gửi
+						bài và tra cứu cũng trả 503. Trang chủ, điều khoản, quyền riêng tư
+						và khu quản trị vẫn vào được.
 					</small>
 				</div>
 				<button
@@ -94,7 +96,7 @@ export function SettingsPanel() {
 					onClick={() => {
 						if (
 							!settings.maintenance_mode &&
-							!confirm("Bật bảo trì? Khách vào trang sẽ chỉ thấy thông báo bảo trì.")
+							!confirm("Bật bảo trì? Người tra mã bài sẽ chỉ thấy thông báo bảo trì.")
 						) {
 							return;
 						}

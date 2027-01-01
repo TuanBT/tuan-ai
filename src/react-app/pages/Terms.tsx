@@ -54,7 +54,8 @@ function TermsVi() {
 				<p>
 					Tuân AI là nền tảng cho phép người dùng gửi ảnh kèm ý tưởng sáng tạo.
 					Chúng tôi sẽ chọn lọc và sản xuất video từ các ý tưởng được chọn, sau
-					đó đăng trên kênh TikTok và YouTube.
+					đó đăng trên kênh TikTok và YouTube. Hiện trang đã ngừng nhận bài
+					mới; các điều khoản dưới đây vẫn áp dụng cho bài đã gửi trước đó.
 				</p>
 			</section>
 
@@ -166,7 +167,8 @@ function TermsEn() {
 				<p>
 					Tuân AI is a platform that allows users to submit photos along with
 					creative ideas. We select and produce videos from chosen ideas and
-					publish them on our TikTok and YouTube channels.
+					publish them on our TikTok and YouTube channels. We no longer accept
+					new submissions; the terms below still apply to ideas already sent.
 				</p>
 			</section>
 

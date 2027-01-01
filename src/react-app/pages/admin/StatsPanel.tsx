@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, type Stats } from "../../lib/api";
-import { formatBytes } from "../../lib/compress";
+import { formatBytes } from "../../lib/format";
 
 export function StatsPanel() {
 	const [stats, setStats] = useState<Stats | null>(null);

@@ -1,17 +1,20 @@
 import { Outlet, Route, Routes } from "react-router-dom";
 import { MaintenanceGate } from "./components/Maintenance";
 import { Admin } from "./pages/Admin";
+import { Landing } from "./pages/Landing";
 import { Lookup } from "./pages/Lookup";
 import { NotFound } from "./pages/NotFound";
 import { Privacy } from "./pages/Privacy";
-import { Submit } from "./pages/Submit";
 import { Terms } from "./pages/Terms";
 
 export default function App() {
 	return (
 		<Routes>
-			{/* Gửi bài và tra cứu đóng khi bảo trì; điều khoản, quyền riêng tư và khu
-			    quản trị thì không, xem lý do trong MaintenanceGate. */}
+			{/* Trang chủ là nội dung tĩnh, không đụng tới dữ liệu nên đứng ngoài hàng
+			    rào bảo trì, cùng với điều khoản, quyền riêng tư và khu quản trị. */}
+			<Route path="/" element={<Landing />} />
+			{/* Tra cứu không còn lối vào trên trang chủ, nhưng người đã gửi bài vẫn
+			    cầm link /r/TA-… và vẫn phải mở được. */}
 			<Route
 				element={
 					<MaintenanceGate>
@@ -19,7 +22,6 @@ export default function App() {
 					</MaintenanceGate>
 				}
 			>
-				<Route path="/" element={<Submit />} />
 				<Route path="/r" element={<Lookup />} />
 				<Route path="/r/:code" element={<Lookup />} />
 				{/* Đường lạ cũng nằm sau hàng rào: lúc đang bảo trì thì "cả trang

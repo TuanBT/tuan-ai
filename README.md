@@ -1,8 +1,14 @@
 # Tuân AI
 
-Hộp thu ý tưởng: người xem gửi 1–2 tấm ảnh kèm mô tả, bạn duyệt tay rồi dựng
-clip AI và đăng lên kênh. Không có khâu tạo ảnh tự động, trang này chỉ nhận và
-sắp xếp ý tưởng.
+Landing page giới thiệu kênh clip AI, dẫn sang TikTok và YouTube.
+
+Trang này từng là hộp thu ý tưởng: người xem gửi ảnh kèm mô tả, chủ trang duyệt
+rồi dựng clip. Biểu mẫu đã gỡ và đã ngừng nhận bài, nhưng khu quản trị, dữ liệu
+và trang tra mã `/r` vẫn chạy cho những bài gửi trước đó. Các phần bên dưới nói
+về nhận bài, hạn mức và chống bot là nói về phần còn lại ấy.
+
+**Muốn sửa trang chủ:** chữ nằm ở `src/react-app/pages/landing/copy.ts`, màu ở
+đầu `landing.css` cùng thư mục, còn link kênh thì sửa trong `/admin` → Cài đặt.
 
 Chạy trọn vẹn trên gói miễn phí của Cloudflare, **không cần thẻ tín dụng**.
 
@@ -309,13 +315,15 @@ Mỗi tab có địa chỉ riêng (`/admin#data`), tải lại trang không bị
 
 ### Dừng trang để bảo trì
 
-**Cài đặt → Bảo trì** đóng cả trang lại, khác với **Nhận bài** chỉ đóng mỗi form:
+**Cài đặt → Bảo trì** đóng phần tra cứu và các API dữ liệu, khác với **Nhận bài**
+chỉ đóng API gửi bài:
 
 | | Nhận bài: Đang đóng | Bảo trì: Đang bảo trì |
 |---|---|---|
-| Trang chủ | hiện thông báo tạm ngưng | hiện thông báo bảo trì |
+| Trang chủ | vẫn chạy | vẫn chạy |
 | Tra cứu bài bằng mã | vẫn chạy | đóng |
-| `/api/submit`, `/api/s/…`, `/api/gallery` | vẫn chạy | trả `503` |
+| `/api/submit` | trả `503` | trả `503` |
+| `/api/s/…`, `/api/gallery` | vẫn chạy | trả `503` |
 | Điều khoản, quyền riêng tư, `/admin` | vẫn chạy | vẫn chạy |
 
 Dùng **Nhận bài** khi chỉ cần ngừng nhận thêm bài; dùng **Bảo trì** khi đang sửa
@@ -426,25 +434,27 @@ src/worker/
   routes/auth.ts        OAuth Google và GitHub
 
 src/react-app/
-  pages/Submit.tsx      trang gửi bài
+  pages/Landing.tsx     trang chủ
+  pages/landing/        chữ, hình vẽ và màu riêng của trang chủ
   pages/Lookup.tsx      tra cứu theo mã + danh sách "Bài của bạn"
   pages/NotFound.tsx    404 mềm cho đường dẫn không có thật
   pages/Admin.tsx       khung khu quản trị
   pages/admin/          từng tab một file
-  components/Layout.tsx khung chung: điều hướng, chuyển ngôn ngữ, chân trang
+  components/Layout.tsx khung chung: logo, nền tối, chuyển ngôn ngữ, chân trang
   components/Channels.tsx nút sang kênh TikTok / YouTube
   components/Maintenance.tsx hàng rào bảo trì phía giao diện
   components/Lightbox.tsx khung xem ảnh toàn màn hình
   components/icons.tsx  toàn bộ biểu tượng, chép sẵn (xem bên dưới)
   lib/image-viewer.tsx  móc nối mở khung xem ảnh từ bất kỳ trang nào
   lib/site-config.ts    cấu hình trang, tải một lần dùng chung
-  lib/compress.ts       nén ảnh trong trình duyệt trước khi gửi
+  lib/format.ts         đổi số byte thành chữ đọc được
   lib/mine.ts           danh sách mã bài lưu trong máy người dùng
   lib/contact.ts        tên và email của người gửi, nhớ trong máy họ
   lib/styles.ts         đổi mã kiểu thành tên đọc được, theo ngôn ngữ
   lib/local.ts          localStorage không bao giờ ném lỗi
   lib/i18n.ts           toàn bộ chữ tiếng Việt và tiếng Anh
 
+public/fonts/           phông tự phục vụ (CSP chặn phông từ nơi khác), giấy phép OFL
 public/_headers         header bảo mật cho phần tĩnh (không đi qua Worker)
 test/                   test cho phần logic dễ hỏng âm thầm
 ```

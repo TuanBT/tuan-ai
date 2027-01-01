@@ -3,6 +3,7 @@ import { NavLink } from "react-router-dom";
 import { adminSeen, shortName, useAdminSignal } from "../lib/admin-session";
 import { formatDateTime } from "../lib/datetime";
 import { useLang } from "../lib/lang-context";
+import { mine } from "../lib/mine";
 import { useSiteConfig } from "../lib/site-config";
 import { ChannelLinksRow } from "./Channels";
 
@@ -15,13 +16,20 @@ import { ChannelLinksRow } from "./Channels";
  * người đọc bước sang trang khác. Một bản duy nhất ở đây, mọi trang gọi vào.
  *
  * Bố cục còn hai tầng chung một trục lề, thay cho ba dải mỗi dải căn một kiểu.
+ *
+ * `channels={false}` bỏ hàng nút kênh, cho trang chủ: ngay phía trên chân trang ở
+ * đó đã là hai đường dẫn kênh cỡ lớn rồi.
  */
-export function SiteFooter() {
+export function SiteFooter({ channels: showChannels = true }: { channels?: boolean }) {
 	const { lang, t } = useLang();
 	const { config } = useSiteConfig();
 
 	const channels = config?.channels;
-	const hasChannels = Boolean(channels?.tiktok || channels?.youtube);
+	const hasChannels =
+		showChannels && Boolean(channels?.tiktok || channels?.youtube);
+	// Chỉ máy từng gửi bài mới thấy lối về trang tra cứu; khách mới không có gì
+	// để tra ở đó.
+	const [hasMine] = useState(() => mine().length > 0);
 	const siteTitle = config?.siteTitle ?? "Tuân AI";
 
 	return (
@@ -44,6 +52,7 @@ export function SiteFooter() {
 					className="footer-links"
 					aria-label={lang === "vi" ? "Liên kết chân trang" : "Footer links"}
 				>
+					{hasMine && <NavLink to="/r">{t.navMine}</NavLink>}
 					<NavLink to="/terms">{t.navTerms}</NavLink>
 					<NavLink to="/privacy">{t.navPrivacy}</NavLink>
 					<AdminLink />
@@ -51,7 +60,7 @@ export function SiteFooter() {
 
 				<p className="footer-meta">
 					<span>
-						© 2026 {siteTitle}
+						© {new Date(__BUILD_TIME__).getFullYear()} {siteTitle}
 					</span>
 					<BuildPill />
 				</p>
